@@ -11,5 +11,5 @@ try:
 except Exception as e:
     print("Error:", e)
 
-finally: 
+finally:
     print("finally runned")
