@@ -60,3 +60,6 @@ for student_number in range(1, total_students + 1):
     print("-----------------------------")
 
 print("All students have been processed!")
+
+class PascalCase: 
+    pass
