@@ -1,146 +1,81 @@
-# class Car:
-#     def __init__(self, name, model):
-#         self.name = name
-#         self.model = model
-#         self.speed = 0
-#     def accelerate(self):
-#         self.speed += 5
-#         print(f"Accelerating... {self.name} {self.model} Current speed: {self.speed} km/h")
-
-#     def brake(self):
-#         self.speed -= 5
-#         self.speed = max(self.speed, 0)
-#         print(f"Braking... {self.name} {self.model} Current speed: {self.speed} km/h")
-# my_car1 = Car("Toyota", "Camry")
-# my_car2 = Car("Honda", "Civic")
-# my_car1.accelerate()
-# my_car1.brake()
-# my_car2.accelerate()
-# my_car2.brake()
-
-
-# oop four property : Encapsulation ,inheritance ,  polymorphism ,abstraction
-# capsole :
-
-# public : every where can access it , protected : only in that method and its child methods can access it  , private  : only in this method can be accessed
-
-# encapsulation
-# class BankAccount:
-#     def __init__(self, initial_balance=0):
-#         if initial_balance < 0:
-#             raise ValueError("Initial balance cannot be negative")
-#         self._balance = initial_balance
-
-#     def deposit(self, amount):
-#         if amount <= 0:
-#             print("Deposit amount must be positive")
-#             return
-#         self._balance += amount
-
-#     def withdraw(self, amount):
-#         if amount <= 0:
-#             print("Withdrawal amount must be positive")
-#         elif amount > self._balance:
-#             print("Insufficient balance")
-#         else:
-#             self._balance -= amount
-
-#     @property
-#     def balance(self):
-#         return self._balance
-
-
-# account = BankAccount(1000)
-# account.deposit(500)
-# print(account.balance)  # 1500
-# account.withdraw(1500)
-# print(account.balance)  # 0
-
-
-# Accessing the balance attribute through a method
-
-
-# inherithance
-# class Person:
-#     def show(self):
-#         print("show")
-
-# class Teacher(Person):
-#     def show(self):
-#         super().show()
-#         print("Teacher")
-
-
-# teacher = Teacher()
-
-
-# teacher.show()
-# class Dog:
-#     def make_sound(self):
-#         print("Woof! Woof!")
-
-
-# class Cat:
-#     def make_sound(self):
-#         print("Meow! Meow!")
-
-
-# class Cow:
-#     def make_sound(self):
-#         print("Moo! Moo!")
-
-
-# dog = Dog()
-# cat = Cat()
-# cow = Cow()
-
-# dog.make_sound()
-# cat.make_sound()
-# cow.make_sound()
-
-# class Engine:
-
-#     def start(self):
-#         print("Engine started")
-# class wheel:
-#     def rotate(self):
-#         print("wheel rotating")
-# class Go:
-#     def __init__(self):
-#         self.wheel = wheel()
-#     def go(self):
-#         print("going ....")
-# class Car:
-#     def __init__(self):
-#         self.engine = Engine()
-#         self.go = Go()
-
-
-# car = Car()
-# car.engine.start()
-# car.go.go()
-# go = Go()
-# go.wheel.rotate()
-
-
+# prescription
+# first we create parent class for prescription and we add some generale inforamtion (name , age ,patient,doctor ,date )
+# then we want create two type of priscriptions  medicines and other one is lattest
+# then in user we want to choose one type of priscrtion 1 for medicine and 2 for labtest
 from abc import ABC, abstractmethod
 
 
-class Animal(ABC):
-    @absractmehtod
-    def sound(self):
+class Prescription(ABC):
+    def __init__(self, name, age, patient, doctor, date):
+        self.name = name
+        self.age = age
+        self.patient = patient
+        self.doctor = doctor
+        self.date = date
+
+    def display_info(self):
+        print(f"Name : {self.name}")
+        print(f"age : {self.age}")
+        print(f"patient : {self.patient}")
+        print(f"doctor : {self.doctor}")
+        print(f"date : {self.date}")
+
+    @abstractmethod
+    def write_priscription(self):
         pass
 
 
-class Dog(Aminal):
-    def sound(self):
-        print("brack!")
+class Medicine(Prescription):
+    def __init__(self, name, age, patient, doctor, date, medicine_list):
+        super().__init__(name, age, patient, doctor, date)
+        self.medicine_list = medicine_list
+
+    def write_priscription(self):
+        self.display_info()
+        print("---------------------------")
+        for medicine in self.medicine_list:
+            print(f"Medicine Name: {medicine[0]}")
+            print(f"Dosage: {medicine[1]}")
 
 
-class Cat(Animal):
-    def sound(self):
-        print("mow!")
+class Lattest(Prescription):
+    def __init__(self, name, age, patient, doctor, date, lattest_list):
+        super().__init__(name, age, patient, doctor, date)
+        self.lattest_list = lattest_list
+
+    def write_priscription(self):
+        self.display_info()
+        print("----------------------")
+        for lattest in self.lattest_list:
+            print(f"Lattest Name: {lattest[0]}")
+            print(f"Result: {lattest[1]}")
 
 
-dog = Dog()
-dog.sound()
+print("========== Welcome to the Prescription System ========")
+print("Please choose the type of prescription:")
+print("1. Medicine")
+print("2. Lattest")
+choice = input("Enter your choice (1 or 2): ")
+if choice == "1":
+    name = input("Enter your name: ")
+    age = input("Enter your age: ")
+    patient = input("Enter patient name: ")
+    doctor = input("Enter doctor name: ")
+    date = input("Enter date (YYYY-MM-DD): ")
+    medicine_list = []
+    print("Example : panadol , 1+1+1: ")
+    while True:
+        medicine_name = input(
+            "Enter medicine name and dosage separated by a comma (or press Enter to finish): "
+        )
+        if medicine_name == "":
+            break
+        details = [item.strip() for item in medicine_name.split(",")]
+        if len(details) != 2 or any(not item for item in details):
+            print(
+                "Invalid input. Please enter medicine name and dosage separated by a comma."
+            )
+            continue
+        medicine_list.append(details)
+    prescription = Medicine(name, age, patient, doctor, date, medicine_list)
+    prescription.write_priscription()
