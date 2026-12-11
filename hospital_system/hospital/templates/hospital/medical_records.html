@@ -1,0 +1,30 @@
+{% extends 'hospital/base.html' %}
+{% block content %}
+
+<h1>Medical Records</h1>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>ID</th>
+    <th>Patient</th>
+    <th>Doctor</th>
+    <th>Diagnosis</th>
+    <th>Treatment</th>
+    <th>Date</th>
+</tr>
+
+{% for item in records %}
+<tr>
+    <td>{{ item.record_id }}</td>
+    <td>{{ item.patient.name }}</td>
+    <td>{{ item.doctor.name }}</td>
+    <td>{{ item.diagnosis }}</td>
+    <td>{{ item.treatment }}</td>
+    <td>{{ item.record_date }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="6">No medical records found.</td></tr>
+{% endfor %}
+</table>
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'hospital/base.html' %}
+{% block content %}
+
+<h1>Medicine Sales</h1>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>Sale ID</th>
+    <th>Patient</th>
+    <th>Sale Date</th>
+    <th>Total Amount</th>
+</tr>
+
+{% for item in sales %}
+<tr>
+    <td>{{ item.sale_id }}</td>
+    <td>{{ item.patient.name }}</td>
+    <td>{{ item.sale_date }}</td>
+    <td>{{ item.total_amount }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="4">No medicine sales found.</td></tr>
+{% endfor %}
+</table>
+
+{% endblock %}

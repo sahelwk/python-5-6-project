@@ -1,0 +1,26 @@
+{% extends 'hospital/base.html' %}
+{% block content %}
+
+<h1>Departments Management</h1>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>ID</th>
+    <th>Department Name</th>
+    <th>Location</th>
+    <th>Phone Number</th>
+</tr>
+
+{% for item in departments %}
+<tr>
+    <td>{{ item.department_id }}</td>
+    <td>{{ item.department_name }}</td>
+    <td>{{ item.location }}</td>
+    <td>{{ item.phone_number }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="4">No departments found.</td></tr>
+{% endfor %}
+</table>
+
+{% endblock %}
