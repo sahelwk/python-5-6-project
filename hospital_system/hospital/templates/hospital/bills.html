@@ -1,0 +1,32 @@
+{% extends 'hospital/base.html' %}
+{% block content %}
+
+<h1>Bills Management</h1>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>ID</th>
+    <th>Patient</th>
+    <th>Consultation Fee</th>
+    <th>Service Charge</th>
+    <th>Total Amount</th>
+    <th>Payment Status</th>
+    <th>Date</th>
+</tr>
+
+{% for item in bills %}
+<tr>
+    <td>{{ item.bill_id }}</td>
+    <td>{{ item.patient.name }}</td>
+    <td>{{ item.consultation_fee }}</td>
+    <td>{{ item.service_charge }}</td>
+    <td>{{ item.total_amount }}</td>
+    <td>{{ item.payment_status }}</td>
+    <td>{{ item.bill_date }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="7">No bills found.</td></tr>
+{% endfor %}
+</table>
+
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'hospital/base.html' %}
+{% block content %}
+
+<h1>Appointments Management</h1>
+
+<table border="1" cellpadding="10" width="100%">
+<tr>
+    <th>ID</th>
+    <th>Patient</th>
+    <th>Doctor</th>
+    <th>Date</th>
+    <th>Time</th>
+    <th>Status</th>
+</tr>
+
+{% for item in appointments %}
+<tr>
+    <td>{{ item.appointment_id }}</td>
+    <td>{{ item.patient.name }}</td>
+    <td>{{ item.doctor.name }}</td>
+    <td>{{ item.appointment_date }}</td>
+    <td>{{ item.appointment_time }}</td>
+    <td>{{ item.status }}</td>
+</tr>
+{% empty %}
+<tr><td colspan="6">No appointments found.</td></tr>
+{% endfor %}
+</table>
+
+{% endblock %}
