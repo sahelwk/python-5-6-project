@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ title }}</h2>
+        <p class="stat-subtext">Multi-domain reporting, dynamic column builder, accounting ledger, and Excel/PDF export</p>
+    </div>
+    <div class="header-actions no-print">
+        <button type="button" id="toggleColMenuBtn" class="btn btn-secondary">⚙️ Columns</button>
+        <button type="button" id="exportExcelBtn" class="btn btn-success">📊 Export Excel (.xlsx)</button>
+        <button type="button" onclick="window.print()" class="btn btn-primary">🖨️ Print / Save PDF</button>
+    </div>
+</div>
+
+<!-- Module Switcher Tabs -->
+<div class="cardex-tabs no-print">
+    <a href="?mode=patients" class="cardex-tab {% if mode == 'patients' %}active{% endif %}">🧑‍🤝‍🧑 Patient Cardex</a>
+    <a href="?mode=inventory" class="cardex-tab {% if mode == 'inventory' %}active{% endif %}">💊 Pharmacy Stock Cardex</a>
+    <a href="?mode=accounting" class="cardex-tab {% if mode == 'accounting' %}active{% endif %}">💳 Billing & Accounting</a>
+    <a href="?mode=rx" class="cardex-tab {% if mode == 'rx' %}active{% endif %}">℞ Prescriptions Log</a>
+    <a href="?mode=appointments" class="cardex-tab {% if mode == 'appointments' %}active{% endif %}">📅 Appointments Log</a>
+</div>
+
+<!-- Dynamic Column Chooser Drawer -->
+<div id="columnChooserPanel" class="card column-chooser-panel no-print hidden">
+    <div class="card-header">
+        <span>Show / Hide Columns (Automatically applied to Print & Excel Export)</span>
+        <button type="button" id="resetColsBtn" class="btn btn-sm btn-secondary">Reset All</button>
+    </div>
+    <div class="card-body column-checkbox-grid">
+        {% for col in columns %}
+        <label class="col-check-item">
+            <input type="checkbox" class="col-toggle-checkbox" data-col-key="{{ col.key }}" checked>
+            <span>{{ col.label }}</span>
+        </label>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Advanced Search, Filter & Sort Bar -->
+<form method="get" class="filter-bar no-print">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search records...">
+
+    {% if status_options %}
+    <select name="status" aria-label="Filter by Status">
+        <option value="">All Status / Categories</option>
+        {% for opt in status_options %}
+        <option value="{{ opt }}" {% if status_filter == opt %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+    </select>
+    {% endif %}
+
+    {% if mode == 'accounting' or mode == 'rx' or mode == 'appointments' %}
+    <input type="date" name="date_from" value="{{ date_from }}" title="From Date">
+    <input type="date" name="date_to" value="{{ date_to }}" title="To Date">
+    {% endif %}
+
+    <select name="sort_by" aria-label="Sort By">
+        <option value="">Sort By (Default)</option>
+        {% for col in columns %}
+        <option value="{{ col.key }}" {% if sort_by == col.key %}selected{% endif %}>{{ col.label }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="sort_dir" aria-label="Sort Order">
+        <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>Descending ↓</option>
+        <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>Ascending ↑</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary">Apply</button>
+    {% if q or status_filter or date_from or date_to or sort_by %}
+    <a href="?mode={{ mode }}" class="btn btn-secondary">Reset</a>
+    {% endif %}
+</form>
+
+<!-- Accounting & Reporting KPI Strip -->
+<div class="cardex-totals-strip">
+    {% for label, val in totals.items %}
+    <div class="total-chip">
+        <span class="total-chip-label">{{ label }}</span>
+        <strong class="total-chip-value">{{ val }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Master Cardex Ledger Table -->
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table" id="cardexTable">
+            <thead>
+                <tr>
+                    {% for col in columns %}
+                    <th data-col-key="{{ col.key }}" class="{% if col.numeric %}text-right{% endif %}">
+                        {{ col.label }}
+                    </th>
+                    {% endfor %}
+                    {% if mode == 'patients' %}
+                    <th class="no-print">Clinical Sheet</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    {% if mode == 'patients' %}
+                        <td data-col-key="id">{{ row.id }}</td>
+                        <td data-col-key="name"><strong>{{ row.name }}</strong></td>
+                        <td data-col-key="age_gender">{{ row.age_gender }}</td>
+                        <td data-col-key="phone">{{ row.phone }}</td>
+                        <td data-col-key="visits" class="text-right">{{ row.visits }}</td>
+                        <td data-col-key="last_dx">{{ row.last_dx }}</td>
+                        <td data-col-key="last_rx">{{ row.last_rx }}</td>
+                        <td data-col-key="billed" class="text-right">{{ row.billed|floatformat:2 }}</td>
+                        <td data-col-key="unpaid" class="text-right">
+                            <span class="badge {% if row.unpaid > 0 %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ row.unpaid|floatformat:2 }}
+                            </span>
+                        </td>
+                        <td data-col-key="rx_spend" class="text-right">{{ row.rx_spend|floatformat:2 }}</td>
+                        <td data-col-key="grand_total" class="text-right"><strong>{{ row.grand_total|floatformat:2 }}</strong></td>
+                        <td class="no-print">
+                            <a href="{% url 'patient_cardex_detail' row.pk %}" class="btn btn-sm btn-primary">Open Kardex</a>
+                        </td>
+
+                    {% elif mode == 'inventory' %}
+                        <td data-col-key="id">{{ row.id }}</td>
+                        <td data-col-key="name"><strong>{{ row.name }}</strong></td>
+                        <td data-col-key="category">{{ row.category }}</td>
+                        <td data-col-key="unit_price" class="text-right">{{ row.unit_price|floatformat:2 }}</td>
+                        <td data-col-key="sold_qty" class="text-right">{{ row.sold_qty }}</td>
+                        <td data-col-key="stock_bal" class="text-right"><strong>{{ row.stock_bal }}</strong></td>
+                        <td data-col-key="stock_val" class="text-right">{{ row.stock_val|floatformat:2 }}</td>
+                        <td data-col-key="sales_rev" class="text-right">{{ row.sales_rev|floatformat:2 }}</td>
+                        <td data-col-key="expiry">{{ row.expiry }}</td>
+                        <td data-col-key="status">
+                            <span class="badge {% if row.status == 'Expired' or row.status == 'Low Stock' %}badge-danger{% else %}badge-success{% endif %}">
+                                {{ row.status }}
+                            </span>
+                        </td>
+
+                    {% elif mode == 'accounting' %}
+                        <td data-col-key="id">{{ row.id }}</td>
+                        <td data-col-key="date">{{ row.date }}</td>
+                        <td data-col-key="patient"><strong>{{ row.patient }}</strong></td>
+                        <td data-col-key="consult" class="text-right">{{ row.consult|floatformat:2 }}</td>
+                        <td data-col-key="service" class="text-right">{{ row.service|floatformat:2 }}</td>
+                        <td data-col-key="total" class="text-right"><strong>{{ row.total|floatformat:2 }}</strong></td>
+                        <td data-col-key="status">
+                            <span class="badge {% if row.status == 'Paid' %}badge-success{% elif row.status == 'Unpaid' %}badge-danger{% else %}badge-warning{% endif %}">
+                                {{ row.status }}
+                            </span>
+                        </td>
+
+                    {% elif mode == 'rx' %}
+                        <td data-col-key="id">{{ row.id }}</td>
+                        <td data-col-key="date">{{ row.date }}</td>
+                        <td data-col-key="patient"><strong>{{ row.patient }}</strong></td>
+                        <td data-col-key="doctor">{{ row.doctor }}</td>
+                        <td data-col-key="diagnosis">{{ row.diagnosis }}</td>
+                        <td data-col-key="notes">{{ row.notes }}</td>
+
+                    {% elif mode == 'appointments' %}
+                        <td data-col-key="id">{{ row.id }}</td>
+                        <td data-col-key="date">{{ row.date }}</td>
+                        <td data-col-key="time">{{ row.time }}</td>
+                        <td data-col-key="patient"><strong>{{ row.patient }}</strong></td>
+                        <td data-col-key="doctor">{{ row.doctor }}</td>
+                        <td data-col-key="spec">{{ row.spec }}</td>
+                        <td data-col-key="status">
+                            <span class="badge {% if row.status == 'Completed' %}badge-success{% elif row.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                                {{ row.status }}
+                            </span>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="12" class="text-center">No records match the current Cardex filter criteria.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+(function() {
+    const mode = "{{ mode }}";
+    const storageKey = "hms_cardex_cols_" + mode;
+    const panel = document.getElementById("columnChooserPanel");
+    const toggleBtn = document.getElementById("toggleColMenuBtn");
+    const resetBtn = document.getElementById("resetColsBtn");
+    const checkboxes = document.querySelectorAll(".col-toggle-checkbox");
+    const exportBtn = document.getElementById("exportExcelBtn");
+
+    function applyColumnVisibility() {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        checkboxes.forEach(cb => {
+            const key = cb.dataset.colKey;
+            if (saved && Array.isArray(saved)) {
+                cb.checked = saved.includes(key);
+            }
+            const visible = cb.checked;
+            document.querySelectorAll(`[data-col-key="${key}"]`).forEach(cell => {
+                if (visible) {
+                    cell.classList.remove("col-hidden");
+                } else {
+                    cell.classList.add("col-hidden");
+                }
+            });
+        });
+    }
+
+    function saveCurrentColumns() {
+        const activeKeys = Array.from(checkboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.dataset.colKey);
+        localStorage.setItem(storageKey, JSON.stringify(activeKeys));
+        applyColumnVisibility();
+    }
+
+    toggleBtn.addEventListener("click", () => {
+        panel.classList.toggle("hidden");
+    });
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener("change", saveCurrentColumns);
+    });
+
+    resetBtn.addEventListener("click", () => {
+        localStorage.removeItem(storageKey);
+        checkboxes.forEach(cb => { cb.checked = true; });
+        applyColumnVisibility();
+    });
+
+    exportBtn.addEventListener("click", () => {
+        const activeKeys = Array.from(checkboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.dataset.colKey);
+        const params = new URLSearchParams(window.location.search);
+        params.set("mode", mode);
+        params.set("format", "xlsx");
+        if (activeKeys.length > 0) {
+            params.set("cols", activeKeys.join(","));
+        }
+        window.location.href = "{% url 'cardex_export' %}?" + params.toString();
+    });
+
+    applyColumnVisibility();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header no-print">
+    <a href="{% url 'pos_list' %}" class="btn btn-secondary">← Back to Pharmacy Sales</a>
+    <div class="header-actions">
+        <a href="{% url 'pos_create' %}" class="btn btn-success">+ New Sale</a>
+        <button onclick="window.print()" class="btn btn-primary">🖨️ Print / Save Receipt PDF</button>
+    </div>
+</div>
+
+<div class="rx-sheet">
+    <div class="rx-header">
+        <div>
+            <h2>🏥 Hospital HMS Pharmacy</h2>
+            <p>Dispensary & Outpatient Pharmacy</p>
+        </div>
+        <div class="rx-header-meta">
+            <strong>RECEIPT #{{ sale.sale_id }}</strong><br>
+            <strong>Date:</strong> {{ sale.sale_date }}<br>
+            <strong>Patient:</strong> {{ sale.patient.name }}
+        </div>
+    </div>
+
+    <table class="table mb-4">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Unit Price</th>
+                <th class="text-right">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.medicine_name }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-right">{{ item.unit_price }}</td>
+                <td class="text-right">{{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td colspan="3" class="text-right total-row-label">Total Paid</td>
+                <td class="text-right total-row-amount">{{ sale.total_amount }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="rx-footer">
+        <div><small>Stock automatically updated in inventory.</small></div>
+        <div class="signature-line">Pharmacist Signature</div>
+    </div>
+</div>
+{% endblock %}

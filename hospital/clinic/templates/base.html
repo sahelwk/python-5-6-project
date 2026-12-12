@@ -1,0 +1,123 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital HMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'clinic/style.css' %}">
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('hms_theme');
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = savedTheme || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <header class="navbar no-print">
+        <div class="container">
+            <div class="navbar-left">
+                <button type="button" id="mobileMenuBtn" class="menu-toggle-btn" aria-label="Toggle Menu" aria-expanded="false">☰</button>
+                <a class="navbar-brand" href="{% url 'dashboard' %}">
+                    <span class="brand-logo" aria-hidden="true">
+                        <span class="dot dot-blue"></span>
+                        <span class="dot dot-red"></span>
+                        <span class="dot dot-yellow"></span>
+                        <span class="dot dot-green"></span>
+                    </span>
+                    <span class="brand-text">Hospital <strong>HMS</strong></span>
+                </a>
+            </div>
+
+            <nav class="navbar-nav" id="primaryNavMenu">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Dashboard</a>
+                <a class="nav-link {% if 'cardex' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'cardex_hub' %}">Cardex</a>
+                <a class="nav-link {% if 'patient' in request.resolver_match.url_name and 'cardex' not in request.resolver_match.url_name %}active{% endif %}" href="{% url 'patient_list' %}">Patients</a>
+                <a class="nav-link {% if 'doctor' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'doctor_list' %}">Doctors</a>
+                <a class="nav-link {% if 'schedule' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'schedule_list' %}">Schedules</a>
+                <a class="nav-link {% if 'appointment' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'appointment_list' %}">Appointments</a>
+                <a class="nav-link {% if 'medicine' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'medicine_list' %}">Medicines</a>
+                <a class="nav-link {% if 'bill' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'bill_list' %}">Bills</a>
+                <a class="nav-link {% if 'pos' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'pos_list' %}">Pharmacy POS</a>
+                <a class="nav-link {% if 'rx' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'rx_list' %}">Rx</a>
+                {% if user.is_staff or user.is_superuser %}
+                <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'user_list' %}">Users</a>
+                {% endif %}
+            </nav>
+
+            <div class="nav-user">
+                <button type="button" id="themeToggleBtn" class="theme-toggle-btn" aria-label="Toggle color theme">
+                    <span id="themeIcon">🌙</span> <span id="themeLabel" class="theme-label-text">Dark</span>
+                </button>
+                <div class="user-chip" title="Signed in as {{ user.username }}">
+                    <span class="user-avatar">{{ user.username|slice:":1"|upper }}</span>
+                    <span class="user-name">{{ user.username }}</span>
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    {% endif %}
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        (function() {
+            const btn = document.getElementById('themeToggleBtn');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            const navMenu = document.getElementById('primaryNavMenu');
+
+            if (menuBtn && navMenu) {
+                menuBtn.addEventListener('click', function() {
+                    const isOpen = navMenu.classList.toggle('open');
+                    menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                    menuBtn.textContent = isOpen ? '✕' : '☰';
+                });
+            }
+
+            if (!btn) return;
+
+            function syncButtonUI(theme) {
+                if (theme === 'dark') {
+                    icon.textContent = '☀️';
+                    label.textContent = 'Light';
+                } else {
+                    icon.textContent = '🌙';
+                    label.textContent = 'Dark';
+                }
+            }
+
+            syncButtonUI(document.documentElement.getAttribute('data-theme') || 'light');
+
+            btn.addEventListener('click', function() {
+                const current = document.documentElement.getAttribute('data-theme');
+                const next = current === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('hms_theme', next);
+                syncButtonUI(next);
+            });
+        })();
+    </script>
+</body>
+</html>

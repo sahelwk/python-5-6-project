@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Admin Dashboard</h2>
+    {% if user.is_staff or user.is_superuser %}
+    <div class="header-actions">
+        <a href="{% url 'cardex_hub' %}" class="btn btn-secondary">📊 Master Cardex</a>
+        <a href="{% url 'user_create' %}" class="btn btn-dark">+ Add System User</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="grid-stats">
+    <a href="{% url 'patient_list' %}" class="stat-card bg-primary">
+        <h5>Total Patients</h5>
+        <h2>{{ patients_count }}</h2>
+        <span class="stat-subtext">Registered records</span>
+    </a>
+    <a href="{% url 'doctor_list' %}" class="stat-card bg-success">
+        <h5>Total Doctors</h5>
+        <h2>{{ doctors_count }}</h2>
+        <span class="stat-subtext">Active medical staff</span>
+    </a>
+    <a href="{% url 'appointment_list' %}" class="stat-card bg-info">
+        <h5>Appointments</h5>
+        <h2>{{ appointments_count }}</h2>
+        <span class="stat-subtext">Scheduled &amp; completed</span>
+    </a>
+    <a href="{% url 'pos_list' %}" class="stat-card bg-success">
+        <h5>Pharmacy Revenue</h5>
+        <h2>{{ pharmacy_revenue|floatformat:2 }}</h2>
+        <span class="stat-subtext">{{ pharmacy_sales_count }} POS sales</span>
+    </a>
+    <a href="{% url 'bill_list' %}?payment_status=Unpaid" class="stat-card bg-danger">
+        <h5>Unpaid / Pending Bills</h5>
+        <h2>{{ unpaid_balance|floatformat:2 }}</h2>
+        <span class="stat-subtext">{{ unpaid_bills_count }} open invoices</span>
+    </a>
+    <a href="{% url 'medicine_list' %}?stock=low" class="stat-card bg-warning">
+        <h5>Low Stock Alerts</h5>
+        <h2>{{ low_stock_count }}</h2>
+        <span class="stat-subtext">Medicines &le; 10 units</span>
+    </a>
+    <a href="{% url 'medicine_list' %}?stock=expiring" class="stat-card bg-danger">
+        <h5>Expiring &le; 30 Days</h5>
+        <h2>{{ expiring_count }}</h2>
+        <span class="stat-subtext">Near expiry or expired</span>
+    </a>
+</div>
+
+{% if expiring_medicines %}
+<div class="card card-alert">
+    <div class="card-header">
+        <span>⏳ Expiration Date Alerts (Within 30 Days)</span>
+        <a href="{% url 'medicine_list' %}?stock=expiring" class="btn btn-sm btn-danger">View All Expiring</a>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th>Stock</th>
+                    <th>Expiration Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for med in expiring_medicines %}
+                <tr>
+                    <td><strong>{{ med.medicine_name }}</strong></td>
+                    <td>{{ med.category }}</td>
+                    <td>{{ med.quantity }}</td>
+                    <td>{{ med.expiration_date }}</td>
+                    <td>
+                        {% if med.expiration_date < today %}
+                            <span class="badge badge-danger">Expired</span>
+                        {% elif med.expiration_date == today %}
+                            <span class="badge badge-danger">Expires Today</span>
+                        {% else %}
+                            <span class="badge badge-warning">Expiring Soon ({{ med.expiration_date|timeuntil:today }})</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'medicine_update' med.medicine_id %}" class="btn btn-sm btn-warning">Update Batch</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if low_stock_medicines %}
+<div class="card card-alert">
+    <div class="card-header">
+        <span>⚠️ Low-Stock Inventory Alerts (&le; 10 Units)</span>
+        <a href="{% url 'medicine_list' %}?stock=low" class="btn btn-sm btn-warning">Manage Inventory</a>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th>Remaining Qty</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for med in low_stock_medicines %}
+                <tr>
+                    <td><strong>{{ med.medicine_name }}</strong></td>
+                    <td>{{ med.category }}</td>
+                    <td><span class="badge badge-danger">{{ med.quantity }} left</span></td>
+                    <td>{{ med.price }}</td>
+                    <td>
+                        <a href="{% url 'medicine_update' med.medicine_id %}" class="btn btn-sm btn-primary">Restock</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search recent appointments by ID, patient, doctor, or status...">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a href="{% url 'dashboard' %}" class="btn btn-secondary">Clear</a>{% endif %}
+</form>
+
+<div class="card">
+    <div class="card-header">Recent Appointments</div>
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in appointments %}
+                <tr>
+                    <td>#{{ app.appointment_id }}</td>
+                    <td>{{ app.patient.name }}</td>
+                    <td>{{ app.doctor.name }}</td>
+                    <td>{{ app.appointment_date }}</td>
+                    <td>{{ app.appointment_time }}</td>
+                    <td>
+                        <span class="badge {% if app.status == 'Completed' %}badge-success{% elif app.status == 'Cancelled' %}badge-danger{% else %}badge-warning{% endif %}">
+                            {{ app.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center">No appointments found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

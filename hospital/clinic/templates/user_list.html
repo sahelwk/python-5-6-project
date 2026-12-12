@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>System Users</h2>
+    <a href="{% url 'user_create' %}" class="btn btn-dark">+ Add New User</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by username, name, or email...">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a href="{% url 'user_list' %}" class="btn btn-secondary">Reset</a>{% endif %}
+</form>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.first_name }} {{ u.last_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        {% if u.is_superuser %}
+                            <span class="badge badge-danger">Superuser</span>
+                        {% elif u.is_staff %}
+                            <span class="badge badge-success">Staff</span>
+                        {% else %}
+                            <span class="badge">User</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u != request.user %}
+                        <a href="{% url 'user_delete' u.id %}" class="btn btn-sm btn-danger">Delete</a>
+                        {% else %}
+                        <span class="badge">Current Account</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

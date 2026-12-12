@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card form-box">
+    <div class="card-header">Write New Prescription (Rx)</div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success">Save & Preview Rx</button>
+            <a href="{% url 'rx_list' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('id_select_medicine').addEventListener('change', function() {
+    const selectedText = this.options[this.selectedIndex].text;
+    if (this.value) {
+        const notesBox = document.getElementById('id_treatment_notes');
+        const prefix = notesBox.value ? '\n' : '';
+        notesBox.value += prefix + '• ' + selectedText + ' — 1 tab twice daily after meals (5 days)';
+        this.value = '';
+    }
+});
+</script>
+{% endblock %}
