@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Prescriptions (Rx)</h2>
+    <a href="{% url 'rx_create' %}" class="btn btn-primary">+ Write New Rx</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search Rx by ID, patient, doctor, or diagnosis...">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a href="{% url 'rx_list' %}" class="btn btn-secondary">Reset</a>{% endif %}
+</form>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Rx #</th>
+                    <th>Date</th>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for rx in prescriptions %}
+                <tr>
+                    <td>#{{ rx.record_id }}</td>
+                    <td>{{ rx.record_date }}</td>
+                    <td><strong>{{ rx.patient.name }}</strong></td>
+                    <td>Dr. {{ rx.doctor.name }}</td>
+                    <td>{{ rx.diagnosis|truncatechars:40 }}</td>
+                    <td>
+                        <div class="header-actions">
+                            <a href="{% url 'rx_detail' rx.record_id %}" class="btn btn-sm btn-primary">View & Print</a>
+                            <a href="{% url 'rx_delete' rx.record_id %}" class="btn btn-sm btn-danger">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center">No prescriptions saved yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

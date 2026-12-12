@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Medicines Inventory</h2>
+    <a href="{% url 'medicine_create' %}" class="btn btn-primary">+ Add Medicine</a>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search medicine name or category...">
+    <select name="stock">
+        <option value="">All Medicines</option>
+        <option value="low" {% if stock == 'low' %}selected{% endif %}>Low Stock (&le; 10)</option>
+        <option value="expiring" {% if stock == 'expiring' %}selected{% endif %}>Expiring Within 30 Days</option>
+    </select>
+    <button type="submit" class="btn btn-primary">Filter</button>
+    {% if q or stock %}<a href="{% url 'medicine_list' %}" class="btn btn-secondary">Reset</a>{% endif %}
+</form>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Medicine Name</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Expiration</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in medicines %}
+                <tr>
+                    <td>{{ m.medicine_id }}</td>
+                    <td>{{ m.medicine_name }}</td>
+                    <td>{{ m.category }}</td>
+                    <td>
+                        <span class="badge {% if m.quantity <= 10 %}badge-danger{% else %}badge-success{% endif %}">
+                            {{ m.quantity }}
+                        </span>
+                    </td>
+                    <td>${{ m.price }}</td>
+                    <td>
+                        {% if m.expiration_date and m.expiration_date < today %}
+                            <span class="badge badge-danger">{{ m.expiration_date }} (Expired)</span>
+                        {% elif m.expiration_date and m.expiration_date <= expiry_cutoff %}
+                            <span class="badge badge-warning">{{ m.expiration_date }} (Expiring Soon)</span>
+                        {% else %}
+                            {{ m.expiration_date }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'medicine_update' m.medicine_id %}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{% url 'medicine_delete' m.medicine_id %}" class="btn btn-sm btn-danger">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-center">No medicines found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

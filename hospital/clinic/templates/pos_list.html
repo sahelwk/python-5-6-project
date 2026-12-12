@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+    <h2>Pharmacy Sales (POS)</h2>
+    <div class="header-actions">
+        <a href="{% url 'pos_export_csv' %}?q={{ q|urlencode }}" class="btn btn-secondary">⬇ Export CSV</a>
+        <a href="{% url 'pos_create' %}" class="btn btn-success">+ New Pharmacy Sale</a>
+    </div>
+</div>
+
+<form method="get" class="filter-bar">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search by patient name or sale ID...">
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if q %}<a href="{% url 'pos_list' %}" class="btn btn-secondary">Reset</a>{% endif %}
+</form>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Sale #</th>
+                    <th>Patient</th>
+                    <th>Date & Time</th>
+                    <th>Total Amount</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sales %}
+                <tr>
+                    <td>#{{ s.sale_id }}</td>
+                    <td>{{ s.patient.name }}</td>
+                    <td>{{ s.sale_date }}</td>
+                    <td><strong>{{ s.total_amount }}</strong></td>
+                    <td>
+                        <a href="{% url 'pos_detail' s.sale_id %}" class="btn btn-sm btn-primary">View & Print Receipt</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center">No pharmacy sales recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

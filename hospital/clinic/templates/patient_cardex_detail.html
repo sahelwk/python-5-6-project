@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header no-print">
+    <a href="{% url 'cardex_hub' %}?mode=patients" class="btn btn-secondary">← Back to Master Cardex</a>
+    <button onclick="window.print()" class="btn btn-primary">🖨️ Print / Save Clinical Kardex PDF</button>
+</div>
+
+<div class="rx-sheet">
+    <div class="rx-header">
+        <div>
+            <h2>🏥 Hospital HMS — Patient Clinical Kardex</h2>
+            <p>Consolidated Medical, Prescription & Financial Summary Sheet</p>
+        </div>
+        <div class="rx-header-meta">
+            <strong>Patient ID:</strong> #{{ patient.patient_id }}<br>
+            <strong>Printed Date:</strong> {{ today }}
+        </div>
+    </div>
+
+    <div class="rx-patient-info">
+        <div><strong>Full Name:</strong> {{ patient.name }}</div>
+        <div><strong>Age / Gender:</strong> {{ patient.age }} yrs / {{ patient.gender }}</div>
+        <div><strong>Phone Number:</strong> {{ patient.phone_number }}</div>
+        <div><strong>Address:</strong> {{ patient.address }}</div>
+    </div>
+
+    <h3 class="mb-3">1. Active Diagnoses & Prescription (Rx) History</h3>
+    <div class="table-responsive mb-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Doctor</th>
+                    <th>Diagnosis</th>
+                    <th>Prescribed Medications & Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.record_date }}</td>
+                    <td>Dr. {{ r.doctor.name }}</td>
+                    <td><strong>{{ r.diagnosis }}</strong></td>
+                    <td>{{ r.treatment_notes }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">No medical records on file.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="mb-3">2. Appointment & Visit History</h3>
+    <div class="table-responsive mb-4">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in appointments %}
+                <tr>
+                    <td>{{ a.appointment_date }}</td>
+                    <td>{{ a.appointment_time }}</td>
+                    <td>Dr. {{ a.doctor.name }}</td>
+                    <td>{{ a.status }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">No appointments recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="mb-3">3. Financial & Accounting Summary</h3>
+    <div class="cardex-totals-strip mb-4">
+        <div class="total-chip">
+            <span class="total-chip-label">Hospital Bills</span>
+            <strong class="total-chip-value">{{ total_billed|floatformat:2 }}</strong>
+        </div>
+        <div class="total-chip">
+            <span class="total-chip-label">Unpaid Balance</span>
+            <strong class="total-chip-value">{{ unpaid_billed|floatformat:2 }}</strong>
+        </div>
+        <div class="total-chip">
+            <span class="total-chip-label">Pharmacy Purchases</span>
+            <strong class="total-chip-value">{{ total_pharmacy|floatformat:2 }}</strong>
+        </div>
+        <div class="total-chip">
+            <span class="total-chip-label">Total Account Value</span>
+            <strong class="total-chip-value">{{ grand_total|floatformat:2 }}</strong>
+        </div>
+    </div>
+
+    <div class="rx-footer">
+        <div><small>Confidential Clinical & Accounting Kardex — Hospital HMS</small></div>
+        <div class="signature-line">Attending Nurse / Physician</div>
+    </div>
+</div>
+{% endblock %}
